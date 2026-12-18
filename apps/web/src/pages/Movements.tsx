@@ -68,8 +68,8 @@ export default function Movements() {
             </option>
           ))}
         </Select>
-        <Input type="date" className="w-40" value={from} onChange={(e) => setFrom(e.target.value)} aria-label={t('Từ ngày')} />
-        <Input type="date" className="w-40" value={to} onChange={(e) => setTo(e.target.value)} aria-label={t('Đến ngày')} />
+        <Input type="date" className="max-w-44" value={from} onChange={(e) => setFrom(e.target.value)} aria-label={t('Từ ngày')} />
+        <Input type="date" className="max-w-44" value={to} onChange={(e) => setTo(e.target.value)} aria-label={t('Đến ngày')} />
       </div>
       {list.isLoading ? (
         <Loading />

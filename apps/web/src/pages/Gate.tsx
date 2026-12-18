@@ -53,7 +53,7 @@ export default function Gate() {
           <option value="1">{t('Đang ở trong kho')}</option>
           <option value="">{t('Theo ngày')}</option>
         </Select>
-        {!open && <Input type="date" className="w-40" value={date} onChange={(e) => setDate(e.target.value)} />}
+        {!open && <Input type="date" className="max-w-44" value={date} onChange={(e) => setDate(e.target.value)} />}
         {(warehouses.data?.length ?? 0) > 1 && (
           <Select className="max-w-60" value={warehouseId} onChange={(e) => setWarehouse(e.target.value)}>
             <option value="">{t('Mọi kho')}</option>
