@@ -21,14 +21,14 @@ export default function Customers() {
   return (
     <div className="space-y-4">
       <PageHeader title={t('Chủ hàng')} subtitle={t('Doanh nghiệp, hộ kinh doanh hoặc cá nhân thuê kho')} />
-      <Input className="max-w-sm" placeholder={t('Tìm tên, SĐT, mã số thuế…')} value={q} onChange={(e) => setQ(e.target.value)} />
+      <Input data-tour="customers-search" className="max-w-sm" placeholder={t('Tìm tên, SĐT, mã số thuế…')} value={q} onChange={(e) => setQ(e.target.value)} />
       {list.isLoading ? (
         <Loading />
       ) : !list.data?.length ? (
         <Empty title={t('Không có chủ hàng')} />
       ) : (
         <Card>
-          <div className="overflow-x-auto">
+          <div data-tour="customers-list" className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-left text-xs text-slate-500">
                 <tr>

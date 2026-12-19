@@ -11,6 +11,7 @@ import { Toasts } from './components/Toasts.tsx';
 import { LoginPage } from './pages/Login.tsx';
 import { useLive } from './lib/live.ts';
 import { SetupPage } from './pages/Setup.tsx';
+import { OnboardingProvider } from './onboarding/index.ts';
 
 const Dashboard = lazy(() => import('./pages/Dashboard.tsx'));
 const SlotMap = lazy(() => import('./pages/SlotMap.tsx'));
@@ -27,6 +28,7 @@ const Reports = lazy(() => import('./pages/Reports.tsx'));
 const Users = lazy(() => import('./pages/Users.tsx'));
 const Settings = lazy(() => import('./pages/Settings.tsx'));
 const InvoicePrint = lazy(() => import('./print/InvoicePrint.tsx'));
+const Guide = lazy(() => import('./onboarding/components.tsx'));
 
 type Boot = 'loading' | 'setup' | 'login' | 'ready' | 'offline';
 
@@ -101,14 +103,17 @@ export function App() {
   // Trang in (mở trong khung ẩn): không có menu
   if (location.pathname.startsWith('/print/'))
     return (
-      <Suspense fallback={<Loading />}>
-        <Routes>
-          <Route path="/print/invoice/:id" element={<InvoicePrint />} />
-        </Routes>
-      </Suspense>
+      <OnboardingProvider>
+        <Suspense fallback={<Loading />}>
+          <Routes>
+            <Route path="/print/invoice/:id" element={<InvoicePrint />} />
+          </Routes>
+        </Suspense>
+      </OnboardingProvider>
     );
+  // Hướng dẫn / product tour (module độc lập, xem docs/onboarding.md)
   return (
-    <>
+    <OnboardingProvider>
       <Live />
       <Layout>
         <Suspense fallback={<Loading />}>
@@ -128,12 +133,13 @@ export function App() {
             <Route path="/users" element={<Users />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/guide" element={<Guide />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
       </Layout>
       <Toasts />
-    </>
+    </OnboardingProvider>
   );
 }
 

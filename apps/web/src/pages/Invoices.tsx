@@ -41,14 +41,16 @@ export default function Invoices() {
   return (
     <div className="space-y-4">
       <PageHeader title={t('Hóa đơn')} />
-      <Tabs
-        value={tab}
-        onChange={setTab}
-        items={[
-          { id: 'list', label: t('Hóa đơn') },
-          { id: 'shared', label: t('Phí chung') },
-        ]}
-      />
+      <div data-tour="invoices-tabs">
+        <Tabs
+          value={tab}
+          onChange={setTab}
+          items={[
+            { id: 'list', label: t('Hóa đơn') },
+            { id: 'shared', label: t('Phí chung') },
+          ]}
+        />
+      </div>
       {tab === 'list' ? <InvoiceList /> : <SharedCosts />}
     </div>
   );
@@ -70,7 +72,7 @@ function InvoiceList() {
   const sum = rows.filter((r) => r.status !== 'void').reduce((a, r) => ({ total: a.total + r.total, paid: a.paid + r.paid, balance: a.balance + r.balance }), { total: 0, paid: 0, balance: 0 });
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2">
+      <div data-tour="invoices-filter" className="flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-1">
           <Button size="sm" variant="ghost" onClick={() => setPeriod(shiftMonth(period, -1))} disabled={allPeriods} aria-label={t('Tháng trước')}>
             <ChevronLeft size={16} />
@@ -101,12 +103,12 @@ function InvoiceList() {
         <Input className="max-w-xs" placeholder={t('Tìm vị trí, chủ hàng, mã…')} value={q} onChange={(e) => setQ(e.target.value)} />
         <div className="ml-auto flex gap-2">
           {can('report.view') && (
-            <Button variant="outline" onClick={() => void download(`/invoices/export?period=${period}`, `hoa-don-${period}.csv`).catch((e) => toast(errMsg(e), 'error'))}>
+            <Button data-tour="invoices-export" variant="outline" onClick={() => void download(`/invoices/export?period=${period}`, `hoa-don-${period}.csv`).catch((e) => toast(errMsg(e), 'error'))}>
               <Download size={16} /> {t('Xuất Excel')}
             </Button>
           )}
           {can('invoice.create') && (
-            <Button onClick={() => setGen(true)}>
+            <Button data-tour="invoices-generate" onClick={() => setGen(true)}>
               <FilePlus2 size={16} /> {t('Lập hóa đơn tháng')}
             </Button>
           )}
@@ -118,7 +120,7 @@ function InvoiceList() {
         <Empty title={t('Không có hóa đơn')}>{!allPeriods && t('Chốt chỉ số điện (nếu có) rồi bấm Lập hóa đơn tháng cho kỳ {p}.', { p: fmtMonth(period) })}</Empty>
       ) : (
         <Card>
-          <div className="overflow-x-auto">
+          <div data-tour="invoices-list" className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-left text-xs text-slate-500">
                 <tr>

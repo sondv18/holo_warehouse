@@ -31,7 +31,7 @@ export default function SlotMap() {
         subtitle={d && <Legend counts={d.counts} value={filter} onChange={setFilter} />}
         actions={
           can('contract.create') && (
-            <Button onClick={() => setForm({})}>
+            <Button data-tour="map-new-contract" onClick={() => setForm({})}>
               <Plus size={16} /> {t('Lập hợp đồng')}
             </Button>
           )
@@ -65,7 +65,7 @@ export default function SlotMap() {
                   return (
                     <div key={f.id}>
                       <div className="mb-2 text-sm font-semibold text-slate-500">{f.name}</div>
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+                      <div data-tour="map-slots" className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
                         {slots.map((r) => (
                           <SlotCard key={r.id} r={r} onClick={() => setPicked(r)} />
                         ))}
@@ -179,7 +179,7 @@ function SlotCard({ r, onClick }: { r: MapSlotDto; onClick: () => void }) {
 
 function Legend({ counts, value, onChange }: { counts: Record<SlotStatus, number>; value: SlotStatus | ''; onChange: (v: SlotStatus | '') => void }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div data-tour="map-legend" className="flex flex-wrap gap-2">
       {(Object.keys(SLOT_STATUS) as SlotStatus[]).map((k) => (
         <button
           key={k}

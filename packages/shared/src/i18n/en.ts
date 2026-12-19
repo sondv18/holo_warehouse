@@ -3,6 +3,7 @@
 export const EN: Record<string, string> = {
   'Tổng quan': 'Overview',
   'Cài đặt': 'Settings',
+  'Hướng dẫn': 'Guide',
   'Đăng xuất': 'Sign out',
   'Đăng nhập': 'Sign in',
   'Lưu': 'Save',

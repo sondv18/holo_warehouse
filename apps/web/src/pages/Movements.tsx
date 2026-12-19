@@ -36,16 +36,16 @@ export default function Movements() {
         actions={
           <>
             {can('report.view') && (
-              <Button variant="outline" onClick={() => void exportCsv()}>
+              <Button data-tour="movements-export" variant="outline" onClick={() => void exportCsv()}>
                 <Download size={16} /> {t('Xuất Excel')}
               </Button>
             )}
             {can('goods.manage') && (
               <>
-                <Button variant="outline" onClick={() => setForm('in')}>
+                <Button data-tour="movements-in" variant="outline" onClick={() => setForm('in')}>
                   <PackagePlus size={16} /> {t('Nhập hàng')}
                 </Button>
-                <Button onClick={() => setForm('out')}>
+                <Button data-tour="movements-out" onClick={() => setForm('out')}>
                   <PackageMinus size={16} /> {t('Xuất hàng')}
                 </Button>
               </>
@@ -53,7 +53,7 @@ export default function Movements() {
           </>
         }
       />
-      <div className="flex flex-wrap gap-2">
+      <div data-tour="movements-filter" className="flex flex-wrap gap-2">
         <Input className="max-w-xs" placeholder={t('Tìm mã phiếu, chủ hàng, lô, biển số…')} value={q} onChange={(e) => setQ(e.target.value)} />
         <Select className="max-w-40" value={kind} onChange={(e) => setKind(e.target.value)}>
           <option value="">{t('Nhập và xuất')}</option>
@@ -76,7 +76,7 @@ export default function Movements() {
       ) : !list.data?.length ? (
         <Empty title={t('Không có phiếu nhập / xuất')} />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div data-tour="movements-list" className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs text-slate-500">
               <tr>

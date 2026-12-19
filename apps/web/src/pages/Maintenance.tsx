@@ -28,13 +28,13 @@ export default function Maintenance() {
         subtitle={t('Bảo trì ô kho, hàng hư hỏng, hàng thất lạc')}
         actions={
           can('maintenance.update') && (
-            <Button onClick={() => setEdit('new')}>
+            <Button data-tour="maint-new" onClick={() => setEdit('new')}>
               <Plus size={16} /> {t('Báo sự cố')}
             </Button>
           )
         }
       />
-      <Select className="max-w-60" value={status} onChange={(e) => setStatus(e.target.value)}>
+      <Select data-tour="maint-filter" className="max-w-60" value={status} onChange={(e) => setStatus(e.target.value)}>
         <option value="active">{t('Chưa xong')}</option>
         <option value="">{t('Tất cả')}</option>
         {TICKET_STATUSES.map((s) => (

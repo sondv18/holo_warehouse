@@ -37,15 +37,17 @@ export default function Slots() {
   return (
     <div>
       <PageHeader title={t('Kho & vị trí')} />
-      <Tabs
-        value={tab}
-        onChange={setTab}
-        items={[
-          { id: 'slots', label: t('Kho, khu, ô') },
-          { id: 'services', label: t('Dịch vụ') },
-          { id: 'billing', label: t('Giá điện, bốc xếp & hóa đơn') },
-        ]}
-      />
+      <div data-tour="slots-tabs">
+        <Tabs
+          value={tab}
+          onChange={setTab}
+          items={[
+            { id: 'slots', label: t('Kho, khu, ô') },
+            { id: 'services', label: t('Dịch vụ') },
+            { id: 'billing', label: t('Giá điện, bốc xếp & hóa đơn') },
+          ]}
+        />
+      </div>
       <div className="mt-4">
         {tab === 'slots' && <Venue />}
         {tab === 'services' && <Services />}
@@ -75,7 +77,7 @@ function Venue() {
     <div className="space-y-4">
       <div className="flex justify-between gap-2">
         <p className="text-sm text-slate-500">{t('Đổi đơn giá ô chỉ áp dụng cho hợp đồng lập sau; hợp đồng đang thuê giữ giá đã ký.')}</p>
-        <Button onClick={() => setEdit({ kind: 'warehouse', v: null })}>
+        <Button data-tour="slots-add-warehouse" onClick={() => setEdit({ kind: 'warehouse', v: null })}>
           <Plus size={16} /> {t('Thêm kho')}
         </Button>
       </div>

@@ -41,13 +41,13 @@ export default function Gate() {
         subtitle={t('Sổ ghi người và xe ra vào kho')}
         actions={
           can('gate.manage') && (
-            <Button onClick={() => setForm(true)}>
+            <Button data-tour="gate-new" onClick={() => setForm(true)}>
               <LogIn size={16} /> {t('Ghi vào kho')}
             </Button>
           )
         }
       />
-      <div className="flex flex-wrap gap-2">
+      <div data-tour="gate-filter" className="flex flex-wrap gap-2">
         <Input className="max-w-xs" placeholder={t('Tìm tên, giấy tờ, biển số…')} value={q} onChange={(e) => setQ(e.target.value)} />
         <Select className="max-w-48" value={open} onChange={(e) => setOpen(e.target.value)}>
           <option value="1">{t('Đang ở trong kho')}</option>
@@ -70,7 +70,7 @@ export default function Gate() {
       ) : !list.data?.length ? (
         <Empty title={open ? t('Không có ai đang ở trong kho') : t('Không có lượt ra vào')} />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div data-tour="gate-list" className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs text-slate-500">
               <tr>

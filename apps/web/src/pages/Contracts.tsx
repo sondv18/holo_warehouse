@@ -40,7 +40,7 @@ export default function Contracts() {
         actions={
           <>
             {can('report.view') && (
-              <Button variant="outline" onClick={() => void exportCsv()}>
+              <Button data-tour="contracts-export" variant="outline" onClick={() => void exportCsv()}>
                 <Download size={16} /> {t('Xuất Excel')}
               </Button>
             )}
@@ -52,7 +52,7 @@ export default function Contracts() {
           </>
         }
       />
-      <div className="flex flex-wrap gap-2">
+      <div data-tour="contracts-filter" className="flex flex-wrap gap-2">
         <Input className="max-w-xs" placeholder={t('Tìm tên, SĐT, số giấy tờ, vị trí, mã…')} value={q} onChange={(e) => setQ(e.target.value)} />
         <Select className="max-w-60" value={status} onChange={(e) => setStatus(e.target.value)}>
           {FILTERS.map(([v, l]) => (
@@ -77,7 +77,7 @@ export default function Contracts() {
       ) : list.data.length === 0 ? (
         <Empty title={t('Không có hợp đồng')} />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div data-tour="contracts-list" className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs text-slate-500">
               <tr>

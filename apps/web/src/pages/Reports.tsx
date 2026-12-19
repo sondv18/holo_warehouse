@@ -22,15 +22,17 @@ export default function Reports() {
   return (
     <div>
       <PageHeader title={t('Báo cáo & ca')} />
-      <Tabs
-        value={tab}
-        onChange={setTab}
-        items={[
-          { id: 'summary', label: t('Báo cáo kỳ') },
-          { id: 'shift', label: t('Ca thu tiền') },
-          ...(can('audit.view') ? [{ id: 'audit' as Tab, label: t('Nhật ký thao tác') }] : []),
-        ]}
-      />
+      <div data-tour="reports-tabs">
+        <Tabs
+          value={tab}
+          onChange={setTab}
+          items={[
+            { id: 'summary', label: t('Báo cáo kỳ') },
+            { id: 'shift', label: t('Ca thu tiền') },
+            ...(can('audit.view') ? [{ id: 'audit' as Tab, label: t('Nhật ký thao tác') }] : []),
+          ]}
+        />
+      </div>
       {tab === 'summary' && <Summary />}
       {tab === 'shift' && <Shifts />}
       {tab === 'audit' && <Audit />}
@@ -46,14 +48,14 @@ function Summary() {
   const exportCsv = () => download(`/reports/payments.csv?from=${from}&to=${to}`, `thu-chi-${from}-${to}.csv`).catch((e) => toast(errMsg(e), 'error'));
   return (
     <div className="mt-4 space-y-4">
-      <div className="flex flex-wrap items-end gap-2">
+      <div data-tour="reports-filter" className="flex flex-wrap items-end gap-2">
         <Field label={t('Từ kỳ')}>
           <Input type="month" value={from} onChange={(e) => e.target.value && setFrom(e.target.value)} />
         </Field>
         <Field label={t('Đến kỳ')}>
           <Input type="month" value={to} onChange={(e) => e.target.value && setTo(e.target.value)} />
         </Field>
-        <Button variant="outline" onClick={() => void exportCsv()}>
+        <Button data-tour="reports-export" variant="outline" onClick={() => void exportCsv()}>
           <Download size={16} /> {t('Xuất sổ thu chi')}
         </Button>
       </div>
@@ -61,7 +63,7 @@ function Summary() {
         <Loading />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div data-tour="reports-stats" className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <Stat label={t('Đã lập hóa đơn')} value={fmtVnd(r.invoiced)} sub={r.adjustments ? `${t('Điều chỉnh')}: ${fmtVnd(r.adjustments)}` : undefined} />
             <Stat label={t('Thực thu')} value={fmtVnd(r.collected)} sub={`${t('Đã hoàn')}: ${fmtVnd(r.refunded)}`} />
             <Stat label={t('Cọc thu / hoàn')} value={`${fmtVnd(r.depositIn)} / ${fmtVnd(r.depositOut)}`} />
