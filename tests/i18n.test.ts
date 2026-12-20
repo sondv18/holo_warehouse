@@ -25,4 +25,9 @@ describe('i18n', () => {
     }
     expect([...missing]).toEqual([]);
   });
+
+  it('không còn chữ của khuôn nhà trọ (phòng, khách lưu trú, người thuê)', () => {
+    const left = Object.entries(EN).filter(([vi, en]) => /\b(rooms?|guests?|tenants?|motel|lodging)\b/i.test(en.replace(/cold or cool rooms/i, '')) || /phòng(?! lạnh)|khách lưu trú|người thuê|nhà trọ/i.test(vi.replace(/dự phòng|văn phòng/gi, '')));
+    expect(left).toEqual([]);
+  });
 });

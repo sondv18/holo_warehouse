@@ -22,7 +22,7 @@ export function useLive(): boolean {
     const es = new EventSource('/api/v1/events');
     es.addEventListener('hello', () => {
       setOnline(true);
-      // vừa nối lại: tải lại hết phòng khi lỡ sự kiện lúc mất mạng
+      // vừa nối lại: tải lại hết dữ liệu khi lỡ sự kiện lúc mất mạng
       for (const ks of Object.values(KEYS)) for (const k of ks) void qc.invalidateQueries({ queryKey: k });
     });
     es.addEventListener('change', (e) => {
