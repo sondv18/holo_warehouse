@@ -26,7 +26,7 @@ if [ ! -f .env ]; then
   [ -n "$DOMAIN" ] || { echo "Chưa nhập tên miền"; exit 1; }
   SECRET=$(head -c 32 /dev/urandom | base64 | tr -d '\n/+=')
   umask 077
-  printf 'WH_DOMAIN=%s\nMT_SECRET=%s\nMT_VERSION=latest\nMT_BACKUP_KEEP=14\nTZ=Asia/Ho_Chi_Minh\n' "$DOMAIN" "$SECRET" > .env
+  printf 'WH_DOMAIN=%s\nWH_SECRET=%s\nWH_VERSION=latest\nWH_BACKUP_KEEP=14\nTZ=Asia/Ho_Chi_Minh\n' "$DOMAIN" "$SECRET" > .env
   umask 022
   echo ">> Đã tạo $DIR/.env. Hãy chép WH_SECRET trong file này ra nơi an toàn: mất nó thì không giải mã được các thông tin bí mật đã lưu."
 fi
