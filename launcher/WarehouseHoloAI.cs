@@ -17,7 +17,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("HOLO Warehouse")]
 [assembly: AssemblyProduct("HOLO Warehouse")]
-[assembly: AssemblyDescription("Quan ly quan cat toc - GPL-3.0-or-later")]
+[assembly: AssemblyDescription("Quan ly kho cho thue - GPL-3.0-or-later")]
 [assembly: AssemblyCopyright("HOLO Warehouse contributors - GPL-3.0-or-later")]
 
 namespace WarehouseHoloAI
