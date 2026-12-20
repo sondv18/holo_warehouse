@@ -60,7 +60,9 @@ function Summary() {
         </Button>
       </div>
       {!r ? (
-        <Loading />
+        <div data-tour="reports-stats">
+          <Loading />
+        </div>
       ) : (
         <>
           <div data-tour="reports-stats" className="grid grid-cols-2 gap-3 md:grid-cols-4">

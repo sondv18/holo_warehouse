@@ -72,7 +72,12 @@ function Venue() {
   const r = useQuery({ queryKey: ['slots'], queryFn: () => api.get<SlotDto[]>('/slots') });
   const [edit, setEdit] = useState<Edit | null>(null);
   const done = () => qc.invalidateQueries();
-  if (!b.data || !f.data || !r.data) return <Loading />;
+  if (!b.data || !f.data || !r.data)
+    return (
+      <div data-tour="slots-add-warehouse">
+        <Loading />
+      </div>
+    );
   return (
     <div className="space-y-4">
       <div className="flex justify-between gap-2">

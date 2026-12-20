@@ -72,58 +72,60 @@ export default function Contracts() {
           </Select>
         )}
       </div>
-      {!list.data ? (
-        <Loading />
-      ) : list.data.length === 0 ? (
-        <Empty title={t('Không có hợp đồng')} />
-      ) : (
-        <div data-tour="contracts-list" className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left text-xs text-slate-500">
-              <tr>
-                <th className="px-3 py-2">{t('Vị trí')}</th>
-                <th className="px-3 py-2">{t('Chủ hàng')}</th>
+      <div data-tour="contracts-list">
+        {!list.data ? (
+          <Loading />
+        ) : list.data.length === 0 ? (
+          <Empty title={t('Không có hợp đồng')} />
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 text-left text-xs text-slate-500">
+                <tr>
+                  <th className="px-3 py-2">{t('Vị trí')}</th>
+                  <th className="px-3 py-2">{t('Chủ hàng')}</th>
 
-                <th className="px-3 py-2">{t('Thời hạn')}</th>
-                <th className="px-3 py-2 text-right">{t('Tiền thuê')}</th>
-                <th className="px-3 py-2 text-right">{t('Cọc giữ')}</th>
-                <th className="px-3 py-2 text-right">{t('Còn nợ')}</th>
-                <th className="px-3 py-2">{t('Trạng thái')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {list.data.map((c) => (
-                <tr key={c.id} className="hover:bg-slate-50">
-                  <td className="px-3 py-2">
-                    <Link to={`/contracts/${c.id}`} className="font-semibold text-brand-700 hover:underline">
-                      {c.slotName}
-                    </Link>
-                    <div className="text-xs text-slate-500">
-                      {c.warehouseName} · {c.code}
-                    </div>
-                  </td>
-                  <td className="px-3 py-2">
-                    {c.customerName}
-                    <div className="text-xs text-slate-500">
-                      {c.customerPhone} · {qtyText(c.qty, c.unit)}
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    {fmtDate(c.startDate)} → {fmtDate(c.moveOutDate ?? c.endDate)}
-                    {c.plannedMoveOut && <div className="text-xs text-violet-700">{t('Báo trả mặt bằng')} {fmtDate(c.plannedMoveOut)}</div>}
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fmtVnd(c.rent)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fmtVnd(c.depositHeld)}</td>
-                  <td className={`px-3 py-2 text-right tabular-nums ${c.debt > 0 ? 'font-semibold text-red-600' : 'text-slate-400'}`}>{fmtVnd(c.debt)}</td>
-                  <td className="px-3 py-2">
-                    <Badge color={PHASE_COLOR[c.phase]}>{t(CONTRACT_PHASE_LABELS[c.phase])}</Badge>
-                  </td>
+                  <th className="px-3 py-2">{t('Thời hạn')}</th>
+                  <th className="px-3 py-2 text-right">{t('Tiền thuê')}</th>
+                  <th className="px-3 py-2 text-right">{t('Cọc giữ')}</th>
+                  <th className="px-3 py-2 text-right">{t('Còn nợ')}</th>
+                  <th className="px-3 py-2">{t('Trạng thái')}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {list.data.map((c) => (
+                  <tr key={c.id} className="hover:bg-slate-50">
+                    <td className="px-3 py-2">
+                      <Link to={`/contracts/${c.id}`} className="font-semibold text-brand-700 hover:underline">
+                        {c.slotName}
+                      </Link>
+                      <div className="text-xs text-slate-500">
+                        {c.warehouseName} · {c.code}
+                      </div>
+                    </td>
+                    <td className="px-3 py-2">
+                      {c.customerName}
+                      <div className="text-xs text-slate-500">
+                        {c.customerPhone} · {qtyText(c.qty, c.unit)}
+                      </div>
+                    </td>
+                    <td className="px-3 py-2 whitespace-nowrap">
+                      {fmtDate(c.startDate)} → {fmtDate(c.moveOutDate ?? c.endDate)}
+                      {c.plannedMoveOut && <div className="text-xs text-violet-700">{t('Báo trả mặt bằng')} {fmtDate(c.plannedMoveOut)}</div>}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums">{fmtVnd(c.rent)}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{fmtVnd(c.depositHeld)}</td>
+                    <td className={`px-3 py-2 text-right tabular-nums ${c.debt > 0 ? 'font-semibold text-red-600' : 'text-slate-400'}`}>{fmtVnd(c.debt)}</td>
+                    <td className="px-3 py-2">
+                      <Badge color={PHASE_COLOR[c.phase]}>{t(CONTRACT_PHASE_LABELS[c.phase])}</Badge>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
       {form && <ContractForm onClose={() => setForm(false)} />}
     </div>
   );

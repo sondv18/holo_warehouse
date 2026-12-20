@@ -26,7 +26,15 @@ export default function Dashboard() {
   const q = useQuery({ queryKey: ['dashboard'], queryFn: () => api.get<DashboardDto>('/dashboard'), refetchInterval: 60_000 });
   const [inv, setInv] = useState<string | null>(null);
   const d = q.data;
-  if (!d) return <Loading />;
+  // khung data-tour có ngay lúc đang tải: bấm ❓ sớm không làm bộ đếm bỏ bước
+  if (!d)
+    return (
+      <div data-tour="dash-stats">
+        <div data-tour="dash-todo">
+          <Loading />
+        </div>
+      </div>
+    );
   const todo: { to: string; text: string }[] = [];
   if (d.missingReadings > 0) todo.push({ to: '/meters', text: t('{n} hợp đồng chưa chốt chỉ số điện kỳ {p}', { n: d.missingReadings, p: fmtMonth(d.period) }) });
   if (d.invoicesMissing > 0) todo.push({ to: '/invoices', text: t('{n} hợp đồng chưa có hóa đơn kỳ {p}', { n: d.invoicesMissing, p: fmtMonth(d.period) }) });

@@ -114,69 +114,71 @@ function InvoiceList() {
           )}
         </div>
       </div>
-      {list.isLoading ? (
-        <Loading />
-      ) : rows.length === 0 ? (
-        <Empty title={t('Không có hóa đơn')}>{!allPeriods && t('Chốt chỉ số điện (nếu có) rồi bấm Lập hóa đơn tháng cho kỳ {p}.', { p: fmtMonth(period) })}</Empty>
-      ) : (
-        <Card>
-          <div data-tour="invoices-list" className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs text-slate-500">
-                <tr>
-                  <th className="py-1">{t('Mã')}</th>
-                  <th>{t('Vị trí')}</th>
-                  <th>{t('Chủ hàng')}</th>
-                  <th>{t('Kỳ')}</th>
-                  <th>{t('Hạn trả')}</th>
-                  <th className="text-right">{t('Tổng')}</th>
-                  <th className="text-right">{t('Đã thu')}</th>
-                  <th className="text-right">{t('Còn nợ')}</th>
-                  <th className="text-right">{t('Trạng thái')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {rows.map((i) => (
-                  <tr key={i.id} className="cursor-pointer hover:bg-slate-50" onClick={() => setOpen(i.id)}>
-                    <td className="py-1.5 font-medium text-brand-700">
-                      {i.code}
-                      {i.kind !== 'monthly' && <div className="text-xs text-slate-500">{t(INVOICE_KIND_LABELS[i.kind])}</div>}
-                    </td>
-                    <td>
-                      {i.slotName}
-                      <div className="text-xs text-slate-500">{i.warehouseName}</div>
-                    </td>
-                    <td>
-                      <Link to={`/contracts/${i.contractId}`} className="hover:underline" onClick={(e) => e.stopPropagation()}>
-                        {i.customerName}
-                      </Link>
-                    </td>
-                    <td>{fmtMonth(i.period)}</td>
-                    <td className={i.overdue ? 'font-medium text-red-600' : ''}>{fmtDate(i.dueDate)}</td>
-                    <td className="text-right tabular-nums">{fmtVnd(i.total)}</td>
-                    <td className="text-right tabular-nums">{fmtVnd(i.paid)}</td>
-                    <td className="text-right tabular-nums">{i.balance ? fmtVnd(i.balance) : '—'}</td>
-                    <td className="text-right">
-                      <Badge color={INVOICE_COLOR[i.status]}>{t(INVOICE_STATUS_LABELS[i.status])}</Badge>
-                    </td>
+      <div data-tour="invoices-list">
+        {list.isLoading ? (
+          <Loading />
+        ) : rows.length === 0 ? (
+          <Empty title={t('Không có hóa đơn')}>{!allPeriods && t('Chốt chỉ số điện (nếu có) rồi bấm Lập hóa đơn tháng cho kỳ {p}.', { p: fmtMonth(period) })}</Empty>
+        ) : (
+          <Card>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="text-left text-xs text-slate-500">
+                  <tr>
+                    <th className="py-1">{t('Mã')}</th>
+                    <th>{t('Vị trí')}</th>
+                    <th>{t('Chủ hàng')}</th>
+                    <th>{t('Kỳ')}</th>
+                    <th>{t('Hạn trả')}</th>
+                    <th className="text-right">{t('Tổng')}</th>
+                    <th className="text-right">{t('Đã thu')}</th>
+                    <th className="text-right">{t('Còn nợ')}</th>
+                    <th className="text-right">{t('Trạng thái')}</th>
                   </tr>
-                ))}
-              </tbody>
-              <tfoot className="border-t border-slate-200 font-semibold">
-                <tr>
-                  <td className="py-2" colSpan={5}>
-                    {t('{n} hóa đơn', { n: rows.length })}
-                  </td>
-                  <td className="text-right tabular-nums">{fmtVnd(sum.total)}</td>
-                  <td className="text-right tabular-nums">{fmtVnd(sum.paid)}</td>
-                  <td className="text-right tabular-nums text-red-600">{fmtVnd(sum.balance)}</td>
-                  <td />
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        </Card>
-      )}
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {rows.map((i) => (
+                    <tr key={i.id} className="cursor-pointer hover:bg-slate-50" onClick={() => setOpen(i.id)}>
+                      <td className="py-1.5 font-medium text-brand-700">
+                        {i.code}
+                        {i.kind !== 'monthly' && <div className="text-xs text-slate-500">{t(INVOICE_KIND_LABELS[i.kind])}</div>}
+                      </td>
+                      <td>
+                        {i.slotName}
+                        <div className="text-xs text-slate-500">{i.warehouseName}</div>
+                      </td>
+                      <td>
+                        <Link to={`/contracts/${i.contractId}`} className="hover:underline" onClick={(e) => e.stopPropagation()}>
+                          {i.customerName}
+                        </Link>
+                      </td>
+                      <td>{fmtMonth(i.period)}</td>
+                      <td className={i.overdue ? 'font-medium text-red-600' : ''}>{fmtDate(i.dueDate)}</td>
+                      <td className="text-right tabular-nums">{fmtVnd(i.total)}</td>
+                      <td className="text-right tabular-nums">{fmtVnd(i.paid)}</td>
+                      <td className="text-right tabular-nums">{i.balance ? fmtVnd(i.balance) : '—'}</td>
+                      <td className="text-right">
+                        <Badge color={INVOICE_COLOR[i.status]}>{t(INVOICE_STATUS_LABELS[i.status])}</Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot className="border-t border-slate-200 font-semibold">
+                  <tr>
+                    <td className="py-2" colSpan={5}>
+                      {t('{n} hóa đơn', { n: rows.length })}
+                    </td>
+                    <td className="text-right tabular-nums">{fmtVnd(sum.total)}</td>
+                    <td className="text-right tabular-nums">{fmtVnd(sum.paid)}</td>
+                    <td className="text-right tabular-nums text-red-600">{fmtVnd(sum.balance)}</td>
+                    <td />
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </Card>
+        )}
+      </div>
       {open && <InvoiceView id={open} onClose={() => setOpen(null)} />}
       {gen && <GenerateModal period={period} warehouses={warehouses.data ?? []} onClose={() => setGen(false)} />}
     </>

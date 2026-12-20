@@ -123,40 +123,42 @@ export default function Meters() {
           </Button>
         )}
       </div>
-      {sheet.isLoading ? (
-        <Loading />
-      ) : rows.length === 0 ? (
-        <Empty title={t('Không có hợp đồng nào có công tơ điện riêng')} />
-      ) : (
-        <Card>
-          <div data-tour="meters-sheet" className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs text-slate-500">
-                <tr>
-                  <th className="py-1">{t('Vị trí / hợp đồng')}</th>
-                  <th>{t('Điện (kWh)')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {rows.map((r) => (
-                  <tr key={r.contractId}>
-                    <td className="py-2 pr-3">
-                      <div className="font-medium">{r.slotName}</div>
-                      <div className="text-xs text-slate-500">
-                        {r.warehouseName} · {r.contractCode} · {r.customerName}
-                      </div>
-                      <div className="text-xs text-slate-400">
-                        {t('Lần trước')}: {r.electric.lastOn ? fmtDate(r.electric.lastOn) : '—'}
-                      </div>
-                    </td>
-                    <td className="py-2">{cell(r)}</td>
+      <div data-tour="meters-sheet">
+        {sheet.isLoading ? (
+          <Loading />
+        ) : rows.length === 0 ? (
+          <Empty title={t('Không có hợp đồng nào có công tơ điện riêng')} />
+        ) : (
+          <Card>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="text-left text-xs text-slate-500">
+                  <tr>
+                    <th className="py-1">{t('Vị trí / hợp đồng')}</th>
+                    <th>{t('Điện (kWh)')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      )}
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {rows.map((r) => (
+                    <tr key={r.contractId}>
+                      <td className="py-2 pr-3">
+                        <div className="font-medium">{r.slotName}</div>
+                        <div className="text-xs text-slate-500">
+                          {r.warehouseName} · {r.contractCode} · {r.customerName}
+                        </div>
+                        <div className="text-xs text-slate-400">
+                          {t('Lần trước')}: {r.electric.lastOn ? fmtDate(r.electric.lastOn) : '—'}
+                        </div>
+                      </td>
+                      <td className="py-2">{cell(r)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        )}
+      </div>
       {edit && <EditReading r={edit} onClose={() => setEdit(null)} onDone={() => qc.invalidateQueries()} />}
     </div>
   );

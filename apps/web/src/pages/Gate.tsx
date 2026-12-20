@@ -65,58 +65,60 @@ export default function Gate() {
           </Select>
         )}
       </div>
-      {list.isLoading ? (
-        <Loading />
-      ) : !list.data?.length ? (
-        <Empty title={open ? t('Không có ai đang ở trong kho') : t('Không có lượt ra vào')} />
-      ) : (
-        <div data-tour="gate-list" className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left text-xs text-slate-500">
-              <tr>
-                <th className="px-3 py-2">{t('Người / xe')}</th>
-                <th className="px-3 py-2">{t('Chủ hàng')}</th>
-                <th className="px-3 py-2">{t('Mục đích')}</th>
-                <th className="px-3 py-2">{t('Vào')}</th>
-                <th className="px-3 py-2">{t('Ra')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {list.data.map((g) => (
-                <tr key={g.id}>
-                  <td className="px-3 py-2">
-                    <div className="font-medium">{g.person}</div>
-                    <div className="text-xs text-slate-500">{[g.idNo, g.vehicle, g.warehouseName].filter(Boolean).join(' · ')}</div>
-                  </td>
-                  <td className="px-3 py-2">{g.customerName ? `${g.customerName} · ${g.contractCode}` : '—'}</td>
-                  <td className="px-3 py-2">
-                    {g.purpose || '—'}
-                    {g.note && <div className="text-xs text-slate-500">{g.note}</div>}
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    {fmtDateTime(g.inAt)}
-                    <div className="text-xs text-slate-500">{g.userName}</div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    {g.outAt ? (
-                      fmtDateTime(g.outAt)
-                    ) : (
-                      <span className="flex items-center gap-2">
-                        <Badge color="amber">{t('Đang ở trong')}</Badge>
-                        {can('gate.manage') && (
-                          <Button size="xs" variant="outline" onClick={() => void out(g)}>
-                            <LogOut size={12} /> {t('Ghi ra')}
-                          </Button>
-                        )}
-                      </span>
-                    )}
-                  </td>
+      <div data-tour="gate-list">
+        {list.isLoading ? (
+          <Loading />
+        ) : !list.data?.length ? (
+          <Empty title={open ? t('Không có ai đang ở trong kho') : t('Không có lượt ra vào')} />
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 text-left text-xs text-slate-500">
+                <tr>
+                  <th className="px-3 py-2">{t('Người / xe')}</th>
+                  <th className="px-3 py-2">{t('Chủ hàng')}</th>
+                  <th className="px-3 py-2">{t('Mục đích')}</th>
+                  <th className="px-3 py-2">{t('Vào')}</th>
+                  <th className="px-3 py-2">{t('Ra')}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {list.data.map((g) => (
+                  <tr key={g.id}>
+                    <td className="px-3 py-2">
+                      <div className="font-medium">{g.person}</div>
+                      <div className="text-xs text-slate-500">{[g.idNo, g.vehicle, g.warehouseName].filter(Boolean).join(' · ')}</div>
+                    </td>
+                    <td className="px-3 py-2">{g.customerName ? `${g.customerName} · ${g.contractCode}` : '—'}</td>
+                    <td className="px-3 py-2">
+                      {g.purpose || '—'}
+                      {g.note && <div className="text-xs text-slate-500">{g.note}</div>}
+                    </td>
+                    <td className="px-3 py-2 whitespace-nowrap">
+                      {fmtDateTime(g.inAt)}
+                      <div className="text-xs text-slate-500">{g.userName}</div>
+                    </td>
+                    <td className="px-3 py-2 whitespace-nowrap">
+                      {g.outAt ? (
+                        fmtDateTime(g.outAt)
+                      ) : (
+                        <span className="flex items-center gap-2">
+                          <Badge color="amber">{t('Đang ở trong')}</Badge>
+                          {can('gate.manage') && (
+                            <Button size="xs" variant="outline" onClick={() => void out(g)}>
+                              <LogOut size={12} /> {t('Ghi ra')}
+                            </Button>
+                          )}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
       {form && <GateInModal warehouses={warehouses.data ?? []} onClose={() => setForm(false)} onDone={() => qc.invalidateQueries()} />}
     </div>
   );

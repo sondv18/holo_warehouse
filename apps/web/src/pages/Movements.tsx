@@ -71,86 +71,88 @@ export default function Movements() {
         <Input type="date" className="max-w-44" value={from} onChange={(e) => setFrom(e.target.value)} aria-label={t('Từ ngày')} />
         <Input type="date" className="max-w-44" value={to} onChange={(e) => setTo(e.target.value)} aria-label={t('Đến ngày')} />
       </div>
-      {list.isLoading ? (
-        <Loading />
-      ) : !list.data?.length ? (
-        <Empty title={t('Không có phiếu nhập / xuất')} />
-      ) : (
-        <div data-tour="movements-list" className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left text-xs text-slate-500">
-              <tr>
-                <th className="px-3 py-2">{t('Phiếu')}</th>
-                <th className="px-3 py-2">{t('Chủ hàng / vị trí')}</th>
-                <th className="px-3 py-2 text-right">{t('Kiện')}</th>
-                <th className="px-3 py-2 text-right">Pallet</th>
-                <th className="px-3 py-2">{t('Người giao / nhận')}</th>
-                <th className="px-3 py-2 text-right">{t('Bốc xếp')}</th>
-                <th className="px-3 py-2">{t('Trạng thái')}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {list.data.map((m) => (
-                <tr key={m.id} className={m.status === 'void' ? 'text-slate-400' : ''}>
-                  <td className="px-3 py-2">
-                    <div className="font-semibold">
-                      {m.code} <span className="font-normal text-slate-500">· {t(MOVEMENT_KIND_LABELS[m.kind])}</span>
-                    </div>
-                    <div className="text-xs text-slate-500">
-                      {fmtDate(m.date)}
-                      {m.lot && ` · ${m.lot}`}
-                      {m.vehicle && ` · ${m.vehicle}`}
-                    </div>
-                  </td>
-                  <td className="px-3 py-2">
-                    <Link to={`/contracts/${m.contractId}`} className="text-brand-700 hover:underline">
-                      {m.customerName}
-                    </Link>
-                    <div className="text-xs text-slate-500">
-                      {m.warehouseName} · {m.slotName} · {m.contractCode}
-                    </div>
-                    {m.description && <div className="text-xs text-slate-500">{m.description}</div>}
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums">{m.packages}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{m.pallets}</td>
-                  <td className="px-3 py-2">
-                    {m.requestedBy || '—'}
-                    {m.handedTo && m.handedTo !== m.requestedBy && <div className="text-xs text-slate-500">{t('Nhận')}: {m.handedTo}</div>}
-                    {m.photoIds.length > 0 && (
-                      <div className="mt-1 flex gap-1">
-                        {m.photoIds.map((p) => (
-                          <a key={p} href={photoUrl(p)} target="_blank" rel="noreferrer">
-                            <img src={photoUrl(p)} alt="" className="h-7 w-7 rounded object-cover" />
-                          </a>
-                        ))}
-                      </div>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums">{m.handlingTotal ? fmtVnd(m.handlingTotal) : '—'}</td>
-                  <td className="px-3 py-2">
-                    <Badge color={STATUS_COLOR[m.status]}>{t(MOVEMENT_STATUS_LABELS[m.status])}</Badge>
-                    {m.voidReason && <div className="text-xs text-slate-500">{m.voidReason}</div>}
-                    {m.confirmedAt && <div className="text-xs text-slate-500">{fmtDateTime(m.confirmedAt)}</div>}
-                  </td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap">
-                    {can('goods.manage') && m.status === 'pending' && (
-                      <Button size="xs" variant="ghost" onClick={() => setAct({ m, mode: 'confirm' })}>
-                        {t('Giao hàng')}
-                      </Button>
-                    )}
-                    {can('goods.manage') && m.status !== 'void' && (
-                      <Button size="xs" variant="ghost" onClick={() => setAct({ m, mode: 'void' })}>
-                        {t('Hủy')}
-                      </Button>
-                    )}
-                  </td>
+      <div data-tour="movements-list">
+        {list.isLoading ? (
+          <Loading />
+        ) : !list.data?.length ? (
+          <Empty title={t('Không có phiếu nhập / xuất')} />
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 text-left text-xs text-slate-500">
+                <tr>
+                  <th className="px-3 py-2">{t('Phiếu')}</th>
+                  <th className="px-3 py-2">{t('Chủ hàng / vị trí')}</th>
+                  <th className="px-3 py-2 text-right">{t('Kiện')}</th>
+                  <th className="px-3 py-2 text-right">Pallet</th>
+                  <th className="px-3 py-2">{t('Người giao / nhận')}</th>
+                  <th className="px-3 py-2 text-right">{t('Bốc xếp')}</th>
+                  <th className="px-3 py-2">{t('Trạng thái')}</th>
+                  <th />
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {list.data.map((m) => (
+                  <tr key={m.id} className={m.status === 'void' ? 'text-slate-400' : ''}>
+                    <td className="px-3 py-2">
+                      <div className="font-semibold">
+                        {m.code} <span className="font-normal text-slate-500">· {t(MOVEMENT_KIND_LABELS[m.kind])}</span>
+                      </div>
+                      <div className="text-xs text-slate-500">
+                        {fmtDate(m.date)}
+                        {m.lot && ` · ${m.lot}`}
+                        {m.vehicle && ` · ${m.vehicle}`}
+                      </div>
+                    </td>
+                    <td className="px-3 py-2">
+                      <Link to={`/contracts/${m.contractId}`} className="text-brand-700 hover:underline">
+                        {m.customerName}
+                      </Link>
+                      <div className="text-xs text-slate-500">
+                        {m.warehouseName} · {m.slotName} · {m.contractCode}
+                      </div>
+                      {m.description && <div className="text-xs text-slate-500">{m.description}</div>}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums">{m.packages}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{m.pallets}</td>
+                    <td className="px-3 py-2">
+                      {m.requestedBy || '—'}
+                      {m.handedTo && m.handedTo !== m.requestedBy && <div className="text-xs text-slate-500">{t('Nhận')}: {m.handedTo}</div>}
+                      {m.photoIds.length > 0 && (
+                        <div className="mt-1 flex gap-1">
+                          {m.photoIds.map((p) => (
+                            <a key={p} href={photoUrl(p)} target="_blank" rel="noreferrer">
+                              <img src={photoUrl(p)} alt="" className="h-7 w-7 rounded object-cover" />
+                            </a>
+                          ))}
+                        </div>
+                      )}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums">{m.handlingTotal ? fmtVnd(m.handlingTotal) : '—'}</td>
+                    <td className="px-3 py-2">
+                      <Badge color={STATUS_COLOR[m.status]}>{t(MOVEMENT_STATUS_LABELS[m.status])}</Badge>
+                      {m.voidReason && <div className="text-xs text-slate-500">{m.voidReason}</div>}
+                      {m.confirmedAt && <div className="text-xs text-slate-500">{fmtDateTime(m.confirmedAt)}</div>}
+                    </td>
+                    <td className="px-3 py-2 text-right whitespace-nowrap">
+                      {can('goods.manage') && m.status === 'pending' && (
+                        <Button size="xs" variant="ghost" onClick={() => setAct({ m, mode: 'confirm' })}>
+                          {t('Giao hàng')}
+                        </Button>
+                      )}
+                      {can('goods.manage') && m.status !== 'void' && (
+                        <Button size="xs" variant="ghost" onClick={() => setAct({ m, mode: 'void' })}>
+                          {t('Hủy')}
+                        </Button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
       {form && <MovementForm kind={form} onClose={() => setForm(null)} />}
       {act?.mode === 'confirm' && <ConfirmMovementModal m={act.m} onClose={() => setAct(null)} />}
       {act?.mode === 'void' && <VoidMovementModal m={act.m} onClose={() => setAct(null)} />}

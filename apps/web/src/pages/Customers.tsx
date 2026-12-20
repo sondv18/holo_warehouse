@@ -22,59 +22,61 @@ export default function Customers() {
     <div className="space-y-4">
       <PageHeader title={t('Chủ hàng')} subtitle={t('Doanh nghiệp, hộ kinh doanh hoặc cá nhân thuê kho')} />
       <Input data-tour="customers-search" className="max-w-sm" placeholder={t('Tìm tên, SĐT, mã số thuế…')} value={q} onChange={(e) => setQ(e.target.value)} />
-      {list.isLoading ? (
-        <Loading />
-      ) : !list.data?.length ? (
-        <Empty title={t('Không có chủ hàng')} />
-      ) : (
-        <Card>
-          <div data-tour="customers-list" className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs text-slate-500">
-                <tr>
-                  <th className="py-1">{t('Tên chủ hàng')}</th>
-                  <th>{t('Điện thoại')}</th>
-                  <th>{t('Giấy tờ')}</th>
-                  <th>{t('Địa chỉ')}</th>
-                  <th>{t('Hợp đồng')}</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {list.data.map((p) => (
-                  <tr key={p.id}>
-                    <td className="py-1.5">
-                      <div className="font-medium">{p.fullName}</div>
-                      {p.note && <div className="text-xs text-slate-500">{p.note}</div>}
-                    </td>
-                    <td>{p.phone}</td>
-                    <td>{p.idNo && `${t(ID_TYPE_LABELS[p.idType])}: ${p.idNo}`}</td>
-                    <td className="max-w-56 truncate">{p.address}</td>
-                    <td>
-                      <div className="flex flex-wrap gap-1">
-                        {p.contracts.map((c) => (
-                          <Link key={c.id} to={`/contracts/${c.id}`}>
-                            <Badge color={c.status === 'active' ? 'brand' : 'slate'}>
-                              {c.slotName} · {t(STATUS_LABEL[c.status])}
-                            </Badge>
-                          </Link>
-                        ))}
-                      </div>
-                    </td>
-                    <td className="text-right">
-                      {can('customer.manage') && (
-                        <Button size="xs" variant="ghost" onClick={() => setEdit(p)}>
-                          {t('Sửa')}
-                        </Button>
-                      )}
-                    </td>
+      <div data-tour="customers-list">
+        {list.isLoading ? (
+          <Loading />
+        ) : !list.data?.length ? (
+          <Empty title={t('Không có chủ hàng')} />
+        ) : (
+          <Card>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="text-left text-xs text-slate-500">
+                  <tr>
+                    <th className="py-1">{t('Tên chủ hàng')}</th>
+                    <th>{t('Điện thoại')}</th>
+                    <th>{t('Giấy tờ')}</th>
+                    <th>{t('Địa chỉ')}</th>
+                    <th>{t('Hợp đồng')}</th>
+                    <th />
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      )}
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {list.data.map((p) => (
+                    <tr key={p.id}>
+                      <td className="py-1.5">
+                        <div className="font-medium">{p.fullName}</div>
+                        {p.note && <div className="text-xs text-slate-500">{p.note}</div>}
+                      </td>
+                      <td>{p.phone}</td>
+                      <td>{p.idNo && `${t(ID_TYPE_LABELS[p.idType])}: ${p.idNo}`}</td>
+                      <td className="max-w-56 truncate">{p.address}</td>
+                      <td>
+                        <div className="flex flex-wrap gap-1">
+                          {p.contracts.map((c) => (
+                            <Link key={c.id} to={`/contracts/${c.id}`}>
+                              <Badge color={c.status === 'active' ? 'brand' : 'slate'}>
+                                {c.slotName} · {t(STATUS_LABEL[c.status])}
+                              </Badge>
+                            </Link>
+                          ))}
+                        </div>
+                      </td>
+                      <td className="text-right">
+                        {can('customer.manage') && (
+                          <Button size="xs" variant="ghost" onClick={() => setEdit(p)}>
+                            {t('Sửa')}
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        )}
+      </div>
       {edit && <EditCustomer p={edit} onClose={() => setEdit(null)} onDone={() => qc.invalidateQueries()} />}
     </div>
   );

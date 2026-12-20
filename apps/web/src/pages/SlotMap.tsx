@@ -28,7 +28,7 @@ export default function SlotMap() {
     <div className="space-y-5">
       <PageHeader
         title={t('Sơ đồ lấp đầy')}
-        subtitle={d && <Legend counts={d.counts} value={filter} onChange={setFilter} />}
+        subtitle={<div data-tour="map-legend">{d ? <Legend counts={d.counts} value={filter} onChange={setFilter} /> : <span className="inline-block h-7" />}</div>}
         actions={
           can('contract.create') && (
             <Button data-tour="map-new-contract" onClick={() => setForm({})}>
@@ -37,46 +37,48 @@ export default function SlotMap() {
           )
         }
       />
-      {!d ? (
-        <Loading />
-      ) : d.warehouses.length === 0 ? (
-        <Empty title={t('Chưa có ô kho')}>{t('Vào Kho & vị trí để khai báo kho, khu và ô, hoặc tạo dữ liệu mẫu ở Cài đặt.')}</Empty>
-      ) : (
-        <>
-          {d.warehouses.length > 1 && (
-            <Tabs
-              value={d.warehouses.some((b) => b.id === warehouse) ? warehouse : 'all'}
-              onChange={setWarehouse}
-              items={[{ id: 'all', label: t('Tất cả') }, ...d.warehouses.map((b) => ({ id: b.id, label: b.name }))]}
-            />
-          )}
-          {d.warehouses
-            .filter((b) => warehouse === 'all' || b.id === warehouse)
-            .map((b) => (
-              <div key={b.id} className="space-y-3">
-                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                  <h2 className="text-lg font-semibold text-slate-800">{b.name}</h2>
-                  {b.capacity.m2 > 0 && <Usage label="m²" used={b.leased.m2} cap={b.capacity.m2} />}
-                  {b.capacity.pallet > 0 && <Usage label="pallet" used={b.leased.pallet} cap={b.capacity.pallet} />}
-                </div>
-                {b.zones.map((f) => {
-                  const slots = f.slots.filter((r) => !filter || r.status === filter);
-                  if (!slots.length) return null;
-                  return (
-                    <div key={f.id}>
-                      <div className="mb-2 text-sm font-semibold text-slate-500">{f.name}</div>
-                      <div data-tour="map-slots" className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-                        {slots.map((r) => (
-                          <SlotCard key={r.id} r={r} onClick={() => setPicked(r)} />
-                        ))}
+      <div data-tour="map-slots">
+        {!d ? (
+          <Loading />
+        ) : d.warehouses.length === 0 ? (
+          <Empty title={t('Chưa có ô kho')}>{t('Vào Kho & vị trí để khai báo kho, khu và ô, hoặc tạo dữ liệu mẫu ở Cài đặt.')}</Empty>
+        ) : (
+          <>
+            {d.warehouses.length > 1 && (
+              <Tabs
+                value={d.warehouses.some((b) => b.id === warehouse) ? warehouse : 'all'}
+                onChange={setWarehouse}
+                items={[{ id: 'all', label: t('Tất cả') }, ...d.warehouses.map((b) => ({ id: b.id, label: b.name }))]}
+              />
+            )}
+            {d.warehouses
+              .filter((b) => warehouse === 'all' || b.id === warehouse)
+              .map((b) => (
+                <div key={b.id} className="space-y-3">
+                  <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                    <h2 className="text-lg font-semibold text-slate-800">{b.name}</h2>
+                    {b.capacity.m2 > 0 && <Usage label="m²" used={b.leased.m2} cap={b.capacity.m2} />}
+                    {b.capacity.pallet > 0 && <Usage label="pallet" used={b.leased.pallet} cap={b.capacity.pallet} />}
+                  </div>
+                  {b.zones.map((f) => {
+                    const slots = f.slots.filter((r) => !filter || r.status === filter);
+                    if (!slots.length) return null;
+                    return (
+                      <div key={f.id}>
+                        <div className="mb-2 text-sm font-semibold text-slate-500">{f.name}</div>
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+                          {slots.map((r) => (
+                            <SlotCard key={r.id} r={r} onClick={() => setPicked(r)} />
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
-        </>
-      )}
+                    );
+                  })}
+                </div>
+              ))}
+          </>
+        )}
+      </div>
       {picked && (
         <Modal open onClose={() => setPicked(null)} title={t('Ô {name}', { name: picked.name })}>
           <div className="space-y-3 text-sm">
@@ -179,7 +181,7 @@ function SlotCard({ r, onClick }: { r: MapSlotDto; onClick: () => void }) {
 
 function Legend({ counts, value, onChange }: { counts: Record<SlotStatus, number>; value: SlotStatus | ''; onChange: (v: SlotStatus | '') => void }) {
   return (
-    <div data-tour="map-legend" className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2">
       {(Object.keys(SLOT_STATUS) as SlotStatus[]).map((k) => (
         <button
           key={k}
