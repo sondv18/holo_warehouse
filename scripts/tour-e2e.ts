@@ -4,15 +4,15 @@
 //  2) Chạy thật từng tour qua giao diện (trang Hướng dẫn > Xem, bấm Tiếp tới hết) và chụp ảnh từng bước.
 //  3) Hành trình liền mạch: chạy trọn từ đầu (trang Hướng dẫn > Xem toàn bộ), kiểm tra thứ tự màn, nút "Tiếp: <màn> →",
 //     "Trước" quay về màn trước; dừng giữa chừng rồi "Tiếp tục từ chỗ dừng"; bấm ❓ > "Từ màn này đến hết" ở màn giữa.
-// Chạy trên máy tính (1366x800) và điện thoại (390x844). Không ghi gì vào dữ liệu.
+// Chạy trên máy tính (1366x800) và điện thoại (390x844), trình duyệt tiếng Việt, giờ Việt Nam. Không ghi gì vào dữ liệu.
 //
 // Cách chạy (Node 26 chạy thẳng file .ts):
 //   WH_E2E_URL=http://127.0.0.1:48150 WH_E2E_USER=chu WH_E2E_PASS=... \
-//   [WH_E2E_USER2=nhanvien WH_E2E_PASS2=...] [WH_E2E_SHOTS=thu-muc-anh] [WH_E2E_BROWSER=msedge|chrome|<đường dẫn exe>] \
+//   [WH_E2E_USER2..4=<thủ kho, quản lý, kế toán> WH_E2E_PASS2..4=...] [WH_E2E_SHOTS=thu-muc-anh] [WH_E2E_BROWSER=msedge|chrome|<đường dẫn exe>] \
 //   node scripts/tour-e2e.ts
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core';
+import { chromium, type Browser, type BrowserContext, type Page, type Route } from 'playwright-core';
 import { FULL_JOURNEY, TOURS } from '../apps/web/src/onboarding/tours/index.ts';
 import { journeySegments, stepsForDevice, visibleTours } from '../apps/web/src/onboarding/registry.ts';
 
@@ -21,6 +21,8 @@ const SHOTS = process.env.WH_E2E_SHOTS ?? '';
 const accounts = [
   { user: process.env.WH_E2E_USER, pass: process.env.WH_E2E_PASS },
   { user: process.env.WH_E2E_USER2, pass: process.env.WH_E2E_PASS2 },
+  { user: process.env.WH_E2E_USER3, pass: process.env.WH_E2E_PASS3 },
+  { user: process.env.WH_E2E_USER4, pass: process.env.WH_E2E_PASS4 },
 ].filter((a): a is { user: string; pass: string } => !!a.user && !!a.pass);
 if (!accounts.length) {
   console.error('Cần WH_E2E_USER và WH_E2E_PASS (tài khoản thử).');
@@ -38,8 +40,8 @@ const sel = (n: string) => `[data-tour="${n}"]`;
 
 async function launch(): Promise<Browser> {
   const b = process.env.WH_E2E_BROWSER ?? 'msedge';
-  if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true });
-  return chromium.launch({ executablePath: b, headless: true });
+  if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true, args: ['--lang=vi-VN'] });
+  return chromium.launch({ executablePath: b, headless: true, args: ['--lang=vi-VN'] });
 }
 
 async function visible(page: Page, names: string[], timeout: number): Promise<boolean> {
@@ -170,6 +172,7 @@ async function clickAndWaitChange(page: Page, btn: string, prev: string) {
   await page.waitForFunction((p) => document.querySelector('.driver-popover')?.getAttribute('data-tour-step') !== p, prev, { timeout: 15000 }).catch(() => {});
 }
 
+const stepTotals = new Map<string, string>();
 const isDone = (t: string) => /^(Xong|Done)$/.test(t);
 const isNextScreen = (t: string) => /^(Tiếp|Next): .+ →$/.test(t);
 
@@ -193,6 +196,13 @@ async function driveJourney(page: Page, label: string, tag: string, expected: st
     }
     const m = /(?:Bước|Step) (\d+)\/(\d+)/.exec(p.progress);
     if (m && Number(m[1]) > Number(m[2])) errors.push(`[${label}] ${tag}: bộ đếm sai "${p.progress}"`);
+    // tổng "Bước x/y" của một màn không đổi giữa chừng, và giống lần chạy trước (kể cả khi dữ liệu tải chậm)
+    if (m) {
+      const key = `${label}:${p.tour}`;
+      const was = stepTotals.get(key);
+      if (was === undefined) stepTotals.set(key, m[2]!);
+      else if (was !== m[2]) errors.push(`[${label}] ${tag}: tổng bước màn ${p.tour} đổi từ ${was} thành ${m[2]} ("${p.progress}")`);
+    }
     if (isDone(p.next)) {
       await page.locator('.driver-popover-next-btn').click();
       break;
@@ -255,6 +265,13 @@ async function runJourney(page: Page, label: string, viewer: { role: string; per
 
   // 3) ❓ ở màn giữa > "Từ màn này đến hết"
   const mid = segs[Math.min(ids.length - 1, Math.max(1, Math.floor(ids.length / 2)))]!;
+  // Dữ liệu màn tải chậm (máy yếu, mạng LAN): bấm ❓ lúc còn "Đang tải" không được làm bộ đếm bỏ bước / hiện "Xong" sớm
+  const slowApi = /\/api\/v1\/(dashboard|map|contracts|movements|gate|meters|invoices|customers|reports|slots|warehouses|zones)(\/|\?|$)/;
+  const slow = async (route: Route) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue().catch(() => undefined);
+  };
+  await page.route(slowApi, slow);
   await page.goto(BASE + (mid.routes?.[0] ?? '/'));
   const help = page.locator('[data-tour="onb-help"]:visible').first();
   await help.waitFor({ state: 'visible', timeout: 8000 }).catch(() => errors.push(`[${label}] không thấy nút ❓ trên ${mid.routes?.[0]}`));
@@ -266,6 +283,28 @@ async function runJourney(page: Page, label: string, viewer: { role: string; per
     await fromHere.click();
     await driveJourney(page, label, `tu-man-${mid.id}`, ids.slice(ids.indexOf(mid.id)), ids.length);
   }
+  await page.unroute(slowApi, slow);
+}
+
+/** Mọi màn trong menu của tài khoản: không gọi API bị 403, không đứng mãi ở "Đang tải…", không lỗi trang. */
+async function checkPages(page: Page, label: string) {
+  await page.goto(BASE + '/dashboard');
+  await page.locator('[data-tour="nav-main"] a[href^="/"]').first().waitFor({ timeout: 10000 }).catch(() => {});
+  const links = await page.locator('[data-tour="nav-main"] a[href^="/"]').evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute('href')!))]);
+  for (const href of links) {
+    const denied: string[] = [];
+    const onResp = (r: import('playwright-core').Response) => {
+      if (r.url().includes('/api/v1/') && (r.status() === 403 || r.status() >= 500)) denied.push(`${r.status()} ${r.url().replace(BASE, '')}`);
+    };
+    page.on('response', onResp);
+    await page.goto(BASE + href);
+    await page.waitForLoadState('networkidle').catch(() => {});
+    await page.waitForTimeout(800);
+    page.off('response', onResp);
+    if (denied.length) errors.push(`[${label}] màn ${href} gọi API bị từ chối: ${denied.join(', ')}`);
+    if (await page.getByText('Đang tải…').first().isVisible().catch(() => false)) errors.push(`[${label}] màn ${href} đứng ở "Đang tải…"`);
+  }
+  console.log(`  ${label} mở ${links.length} màn trong menu: ${links.join(' ')}`);
 }
 
 const browser = await launch();
@@ -273,13 +312,14 @@ try {
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   for (const acc of accounts) {
     for (const vp of VIEWPORTS) {
-      const ctx = await browser.newContext({ ...vp.opts, locale: 'vi-VN' });
+      const ctx = await browser.newContext({ ...vp.opts, locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh' });
       const me = await login(ctx, acc.user, acc.pass);
       await quietOnboarding(ctx, me.storeId, me.id);
       const page = await ctx.newPage();
       page.on('pageerror', (e) => errors.push(`[${acc.user}-${vp.name}] lỗi trang: ${e.message}`));
       const label = `${me.role}-${vp.name}`;
       console.log(`Kiểm tra ${label}`);
+      if (vp.desktop) await checkPages(page, label);
       await checkSelectors(page, label, me, vp.desktop);
       await runTours(page, label, me);
       await runJourney(page, label, me, vp.desktop);
