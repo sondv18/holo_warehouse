@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Bộ cài HOLO Warehouse - cài theo người dùng (không cần quyền Administrator)
-; Build: makensis /DVERSION=0.1.2 /DSRCDIR=..\release\WarehouseHoloAI /DOUTFILE=..\release\WarehouseHoloAI-0.1.2-Setup.exe WarehouseHoloAI.nsi
+; Build: makensis /DVERSION=0.1.3 /DSRCDIR=..\release\WarehouseHoloAI /DOUTFILE=..\release\WarehouseHoloAI-0.1.3-Setup.exe WarehouseHoloAI.nsi
 Unicode true
 ManifestDPIAware true
 RequestExecutionLevel user
