@@ -899,4 +899,13 @@ export const EN: Record<string, string> = {
   'Bậc giá điện phải tăng dần, chỉ bậc cuối để trống mức': 'Electricity tiers must increase; only the last tier has no limit',
   'Bản ghi': 'Record',
   '{a} không tồn tại': '{a} not found',
+  // Excel phiếu nhập / xuất hằng ngày
+  'Đã bật xuất Excel phiếu nhập xuất hằng ngày': 'Daily goods-in/out Excel export turned on',
+  'Đã tắt xuất Excel phiếu nhập xuất hằng ngày': 'Daily goods-in/out Excel export turned off',
+  'Excel phiếu nhập xuất hằng ngày': 'Daily goods-in/out Excel',
+  'Xuất Excel phiếu nhập / xuất mỗi ngày': 'Export goods-in/out notes to Excel every day',
+  'Sau mỗi ngày làm việc, tự lưu file Excel các phiếu nhập / xuất hàng và phí bốc xếp của ngày đó cạnh bản sao lưu. Giữ {n} bản gần nhất. Mở được bằng Excel hoặc Google Sheets mà không cần phần mềm.': "After each working day, an Excel file of that day's goods-in/out notes and handling fees is saved next to the backups. The latest {n} files are kept. It opens in Excel or Google Sheets without this software.",
+  'Chưa có file nào. File của một ngày được tạo sau khi ngày đó kết thúc (ngày không có phiếu thì không tạo file).': "No files yet. A day's file is created after that day ends (no file is created for a day without any notes).",
+  'Tải về': 'Download',
+  'Tên file không hợp lệ': 'Invalid file name',
 };

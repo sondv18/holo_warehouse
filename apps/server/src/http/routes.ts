@@ -70,6 +70,7 @@ import * as reports from '../app/reports.ts';
 import { listAudit } from '../app/audit.ts';
 import { getBilling } from '../app/common.ts';
 import { requirePerm } from '../app/perm.ts';
+import * as ordersExcel from '../app/ordersExcel.ts';
 import { seedDemo } from '../app/demo.ts';
 import { SESSION_COOKIE } from './app.ts';
 import { backupOptions, createBackup } from '../core/backup.ts';
@@ -162,6 +163,28 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext): Pro
   app.get(`${P}/users`, async (req) => users.listUsers(ctx, actorOf(req)));
   app.post(`${P}/users`, async (req) => users.saveUser(ctx, actorOf(req), null, UserInput.parse(req.body)));
   app.put(`${P}/users/:id`, async (req) => users.saveUser(ctx, actorOf(req), Id.parse(req.params).id, UserInput.parse(req.body)));
+
+  // ---------- Excel phiếu nhập / xuất hằng ngày (tùy chọn sao lưu, mặc định bật, giữ 5 bản gần nhất)
+  app.get(`${P}/backups/orders-excel`, async (req) => {
+    requirePerm(actorOf(req), 'settings.manage');
+    return { enabled: ordersExcel.ordersExcelEnabled(ctx), keep: ordersExcel.ORDERS_EXCEL_KEEP, items: ordersExcel.listOrdersExcel(ctx) };
+  });
+  app.put(`${P}/backups/orders-excel`, async (req) => {
+    const a = actorOf(req);
+    requirePerm(a, 'settings.manage');
+    const { enabled } = z.object({ enabled: z.boolean() }).parse(req.body);
+    ordersExcel.setOrdersExcelEnabled(ctx, enabled);
+    ctx.audit(a, 'settings.orders_excel', 'settings', 'backupOrdersExcel', { enabled });
+    return { enabled };
+  });
+  app.get(`${P}/backups/orders-excel/:name/download`, async (req, reply) => {
+    requirePerm(actorOf(req), 'settings.manage');
+    const name = z.object({ name: z.string().max(80) }).parse(req.params).name;
+    return reply
+      .header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+      .header('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(name)}`)
+      .send(ordersExcel.readOrdersExcel(ctx, name));
+  });
 
   const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
   const id = (req: FastifyRequest) => Id.parse(req.params).id;
