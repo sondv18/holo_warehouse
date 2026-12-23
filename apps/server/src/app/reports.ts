@@ -73,7 +73,7 @@ export function dashboard(ctx: AppContext, actor: Actor): DashboardDto {
   const [ms, me] = monthRange(ctx, period);
   const invoicedThisMonth = ctx.db.all<Row>('SELECT * FROM invoices WHERE voided = 0 AND period = ?', period).reduce((n, i) => n + totalsOf(ctx, i, d).total, 0);
   const collectedThisMonth =
-    (ctx.db.get<Row>("SELECT COALESCE(SUM(CASE WHEN kind IN ('refund','deposit_out') THEN -amount ELSE amount END),0) AS n FROM payments WHERE method IN ('cash','transfer','card') AND created_at >= ? AND created_at < ?", ms, me)!.n as number) ?? 0;
+    (ctx.db.get<Row>("SELECT COALESCE(SUM(CASE WHEN kind = 'refund' THEN -amount ELSE amount END),0) AS n FROM payments WHERE kind IN ('payment','refund') AND method IN ('cash','transfer','card') AND created_at >= ? AND created_at < ?", ms, me)!.n as number) ?? 0;
   const openInv = ctx.db.all<Row>(`${INV_SELECT} WHERE i.voided = 0 ORDER BY i.due_date`).map((r) => invoiceListItem(ctx, r, d)).filter((x) => x.balance > 0);
   const overdue = openInv.filter((x) => x.overdue);
   // Hợp đồng có công tơ riêng, đã thuê từ trước tháng này mà chưa chốt chỉ số tháng.

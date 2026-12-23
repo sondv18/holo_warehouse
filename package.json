@@ -1,6 +1,6 @@
 {
   "name": "holo-warehouse",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "type": "module",
   "description": "HOLO Warehouse - quản lý kho cho thuê: ô kho m²/pallet cho thuê từng phần, sơ đồ lấp đầy, hợp đồng theo kỳ, phiếu nhập/xuất, bốc xếp, ra vào kho, hóa đơn kỳ, công nợ, thanh lý hoàn cọc; chạy trên máy hoặc trên VPS",

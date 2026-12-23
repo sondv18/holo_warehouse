@@ -107,6 +107,8 @@ describe('ô kho & hợp đồng', () => {
     expect(a.code).toMatch(/^HT261216\d{4}$/);
     expect(a.rent).toBe(6_000_000);
     expect(a.depositHeld).toBe(6_000_000);
+    // tiền cọc là tiền giữ hộ, không tính vào Đã thu trong tháng (khớp Thực thu ở báo cáo)
+    expect(await c.ok('GET', '/dashboard')).toMatchObject({ collectedThisMonth: 0, depositHeld: 6_000_000 });
     await contract({ customer: company('Công ty Hai', '0300000002'), qty: 40, depositPaid: null });
     const over = await contractReq({ customer: company('Công ty Ba', '0300000003'), qty: 0.5, depositPaid: null });
     expect(over.statusCode).toBe(409);
