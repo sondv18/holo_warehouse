@@ -10,6 +10,8 @@ HOLO Warehouse - HƯỚNG DẪN NHANH (bản chạy trên máy Windows)
      điện thoại của thủ kho, kế toán cùng dùng thì bật truy cập qua Wi-Fi (mạng
      LAN), hoặc cài bản máy chủ (VPS), xem docs/04-cai-dat-vps.md.
    - Lần đầu: tạo tài khoản chủ kho.
+   - Có bản mới: phần mềm hiện thông báo, chủ bấm Cập nhật ngay. Phần mềm tự tải,
+     sao lưu rồi mở bộ cài. Dữ liệu giữ nguyên. Cần có mạng.
 
 2. BẮT ĐẦU
    - Muốn xem thử: Cài đặt > Cơ sở > Tạo dữ liệu mẫu (chỉ khi chưa có ô kho).
